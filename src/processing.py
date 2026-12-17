@@ -6,7 +6,7 @@ def filter_by_state(list_dicts: list[dict[str, int | str]], state: str = "EXECUT
     new_list_dicts = []
 
     for one_dict in list_dicts:
-        if one_dict["state"] == state:
+        if one_dict.get("state", '') == state:
             new_list_dicts.append(one_dict)
 
     return new_list_dicts
