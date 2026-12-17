@@ -97,5 +97,3 @@ def test_special_characters_in_search_string():
     result = process_bank_search(data, "(аванс) 50%")
     assert len(result) == 1
     assert result[0]["id"] == 1
-
-
