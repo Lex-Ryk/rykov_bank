@@ -2,7 +2,7 @@ import pytest
 
 from src.processing import (
     filter_by_state,
-    sort_by_date,
+    sort_by_date, process_bank_search,
 )
 
 
@@ -55,3 +55,47 @@ def test_sort_by_date_with_same_date(
     assert (
         sort_by_date(data_dictionaries_with_same_date, False) == data_dictionaries_sort_by_date_with_same_date_revers
     )
+
+
+def test_process_bank_search():
+    data = [
+        {"id": 1, "description": "Перевод организации", "amount": 1000},
+        {"id": 2, "description": "Оплата услуг связи", "amount": 500},
+        {"id": 3, "description": "перевод со счета на счет", "amount": 300},
+    ]
+    result = process_bank_search(data, "перевод")
+    assert len(result) == 2
+    assert {t["id"] for t in result} == {1, 3}
+
+
+def test_no_matches_returns():
+    data = [
+        {"id": 1, "description": "Оплата ЖКХ", "amount": 1500},
+        {"id": 2, "description": "Покупка продуктов", "amount": 800},
+    ]
+    result = process_bank_search(data, "кредит")
+    assert result == []
+
+
+def test_handles_missing_description_key():
+    data = [
+        {"id": 1, "description": "Перевод контрагенту", "amount": 1200},
+        {"id": 2, "amount": 900},  # нет description
+        {"id": 3, "description": "", "amount": 0},
+    ]
+    result = process_bank_search(data, "перевод")
+    assert len(result) == 1
+    assert result[0]["id"] == 1
+
+
+def test_special_characters_in_search_string():
+    # проверяем, что re.escape корректно экранирует спецсимволы
+    data = [
+        {"id": 1, "description": "Оплата (аванс) 50%", "amount": 500},
+        {"id": 2, "description": "Возврат средств", "amount": 300},
+    ]
+    result = process_bank_search(data, "(аванс) 50%")
+    assert len(result) == 1
+    assert result[0]["id"] == 1
+
+
