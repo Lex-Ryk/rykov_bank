@@ -1,5 +1,6 @@
-from src.processing import process_bank_search
+from unicodedata import category
 
+from src.processing import process_bank_search, process_bank_operations
 
 data_transactions = [
   {
@@ -50,7 +51,8 @@ data_transactions = [
 ]
 
 def main():
-    print(process_bank_search(data_transactions, 'оплата'))
+    categories = [data_transaction['description'] for data_transaction in data_transactions]
+    print(process_bank_operations(data_transactions, categories))
 
 
 if __name__ == '__main__':

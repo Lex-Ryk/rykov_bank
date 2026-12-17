@@ -29,3 +29,13 @@ def process_bank_search(data:list[dict], search:str) -> list[dict[str, str | int
         if pattern.search(description):
             result.append(transaction)
     return result
+
+
+def process_bank_operations(data:list[dict[str, str | int]], categories:list[str]) -> dict[str, int]:
+    """Функция, которая возвращает количество операций по заданному списку категорий"""
+
+    result = {}
+    for search in categories:
+        result[search] = len(process_bank_search(data, search))
+
+    return result

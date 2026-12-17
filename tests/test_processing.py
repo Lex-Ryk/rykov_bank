@@ -2,7 +2,7 @@ import pytest
 
 from src.processing import (
     filter_by_state,
-    sort_by_date, process_bank_search,
+    sort_by_date, process_bank_search, process_bank_operations,
 )
 
 
@@ -97,3 +97,18 @@ def test_special_characters_in_search_string():
     result = process_bank_search(data, "(аванс) 50%")
     assert len(result) == 1
     assert result[0]["id"] == 1
+
+
+def test_process_bank_operations_counts_categories():
+    data = [
+        {"description": "Перевод организации"},
+        {"description": "Оплата ЖКХ"},
+        {"description": "перевод со счета"},
+    ]
+    categories = [d['description'] for d in data]
+    assert process_bank_operations(data, categories) == {"Перевод организации": 1, "Оплата ЖКХ": 1, "перевод со счета": 1}
+
+
+def test_process_bank_operations_empty_category():
+    data = [{"description": "Перевод"}]
+    assert process_bank_operations(data, ["кредит"]) == {"кредит": 0}
